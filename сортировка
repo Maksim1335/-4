@@ -1,0 +1,105 @@
+package sort
+
+// BubbleSort - пузырьковая сортировка
+func BubbleSort[T int | float64 | string](arr []T) []T {
+	if len(arr) <= 1 {
+		return arr
+	}
+	
+	result := make([]T, len(arr))
+	copy(result, arr)
+	
+	n := len(result)
+	for i := 0; i < n-1; i++ {
+		swapped := false
+		for j := 0; j < n-i-1; j++ {
+			if result[j] > result[j+1] {
+				result[j], result[j+1] = result[j+1], result[j]
+				swapped = true
+			}
+		}
+		if !swapped {
+			break
+		}
+	}
+	return result
+}
+
+// SelectionSort - сортировка выбором
+func SelectionSort[T int | float64 | string](arr []T) []T {
+	if len(arr) <= 1 {
+		return arr
+	}
+	
+	result := make([]T, len(arr))
+	copy(result, arr)
+	
+	n := len(result)
+	for i := 0; i < n-1; i++ {
+		minIdx := i
+		for j := i + 1; j < n; j++ {
+			if result[j] < result[minIdx] {
+				minIdx = j
+			}
+		}
+		if minIdx != i {
+			result[i], result[minIdx] = result[minIdx], result[i]
+		}
+	}
+	return result
+}
+
+// InsertionSort - сортировка вставками
+func InsertionSort[T int | float64 | string](arr []T) []T {
+	if len(arr) <= 1 {
+		return arr
+	}
+	
+	result := make([]T, len(arr))
+	copy(result, arr)
+	
+	for i := 1; i < len(result); i++ {
+		key := result[i]
+		j := i - 1
+		for j >= 0 && result[j] > key {
+			result[j+1] = result[j]
+			j--
+		}
+		result[j+1] = key
+	}
+	return result
+}
+
+// QuickSort - быстрая сортировка (рекурсивная)
+func QuickSort[T int | float64 | string](arr []T) []T {
+	if len(arr) <= 1 {
+		return arr
+	}
+	
+	result := make([]T, len(arr))
+	copy(result, arr)
+	quickSortHelper(result, 0, len(result)-1)
+	return result
+}
+
+func quickSortHelper[T int | float64 | string](arr []T, low, high int) {
+	if low < high {
+		pi := partition(arr, low, high)
+		quickSortHelper(arr, low, pi-1)
+		quickSortHelper(arr, pi+1, high)
+	}
+}
+
+func partition[T int | float64 | string](arr []T, low, high int) int {
+	pivot := arr[high]
+	i := low - 1
+	
+	for j := low; j < high; j++ {
+		if arr[j] < pivot {
+			i++
+			arr[i], arr[j] = arr[j], arr[i]
+		}
+	}
+	arr[i+1], arr[high] = arr[high], arr[i+1]
+	return i + 1
+}

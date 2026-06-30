@@ -1,0 +1,85 @@
+package stack
+
+import (
+	"testing"
+)
+
+// TestStackWithTableDriven - table-driven тесты для стека
+func TestStackWithTableDriven(t *testing.T) {
+	tests := []struct {
+		name     string
+		operations func(*Stack[int])
+		expectedSize int
+		expectedTop int
+		expectError bool
+	}{
+		{
+			name: "только Push",
+			operations: func(s *Stack[int]) {
+				s.Push(1)
+				s.Push(2)
+				s.Push(3)
+			},
+			expectedSize: 3,
+			expectedTop: 3,
+			expectError: false,
+		},
+		{
+			name: "Push и Pop",
+			operations: func(s *Stack[int]) {
+				s.Push(1)
+				s.Push(2)
+				s.Pop()
+			},
+			expectedSize: 1,
+			expectedTop: 1,
+			expectError: false,
+		},
+		{
+			name: "Pop до пустого стека",
+			operations: func(s *Stack[int]) {
+				s.Push(1)
+				s.Pop()
+			},
+			expectedSize: 0,
+			expectedTop: 0,
+			expectError: true,
+		},
+		{
+			name: "Clear после добавления",
+			operations: func(s *Stack[int]) {
+				s.Push(1)
+				s.Push(2)
+				s.Clear()
+			},
+			expectedSize: 0,
+			expectedTop: 0,
+			expectError: true,
+		},
+	}
+	
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			s := NewStack[int]()
+			tt.operations(s)
+			
+			if s.Size() != tt.expectedSize {
+				t.Errorf("Размер: %d, ожидалось: %d", s.Size(), tt.expectedSize)
+			}
+			
+			top, err := s.Top()
+			if tt.expectError {
+				if err == nil {
+					t.Error("Ожидалась ошибка, но ее не было")
+				}
+			} else {
+				if err != nil {
+					t.Errorf("Не ожидалась ошибка: %v", err)
+				}
+				if top != tt.expectedTop {
+					t.Errorf("Верхний элемент: %d, ожидалось: %d", top, tt.expectedTop)
+				}
+			}
+		})
+	}
+}
